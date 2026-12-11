@@ -269,7 +269,13 @@ function firstSentence(text, maxChars = 160) {
   const sentenceMatch = protectedText.match(/^(.+?[.!?])(\s|$)/);
   const candidate = (sentenceMatch ? sentenceMatch[1] : protectedText).replace(/\u0000/g, '.');
   if (candidate.length <= maxChars) return candidate;
-  return `${candidate.slice(0, maxChars - 1).trimEnd()}...`;
+  // Clip at a word boundary so hub cards never end mid-word ("before you
+  // borro..."). Falls back to a hard cut only when the last space is too
+  // early to keep a useful line. ASCII "..." per R9.
+  const cut = candidate.slice(0, maxChars - 3);
+  const lastSpace = cut.lastIndexOf(' ');
+  const base = lastSpace > maxChars * 0.6 ? cut.slice(0, lastSpace) : cut;
+  return `${base.replace(/[\s,;:-]+$/, '')}...`;
 }
 
 async function readCmsText(cmsRoot, fragment, slug) {
