@@ -292,14 +292,33 @@ function fallbackLabelFromRoute(route) {
     .trim();
 }
 
-async function loadRouteMetadata(cmsRoot, route) {
+// A BODYDESC that opens with its own title ("X Step By Step - the exact
+// steps...") makes a hub row read the title twice ("X Step By Step X Step By
+// Step - the exact steps..."). Drop that leading echo when the caller renders
+// the title right next to the description.
+function stripLeadingTitleEcho(desc, title) {
+  const d = String(desc ?? '').trim();
+  const t = String(title ?? '').trim();
+  if (!d || !t) return d;
+  const lead = t.split(' - ')[0].trim();
+  for (const prefix of [t, lead]) {
+    if (prefix && d.toLowerCase().startsWith(`${prefix.toLowerCase()} - `)) {
+      const rest = d.slice(prefix.length + 3).trim();
+      if (rest.length < 20) return d;
+      return rest[0].toUpperCase() + rest.slice(1);
+    }
+  }
+  return d;
+}
+
+async function loadRouteMetadata(cmsRoot, route, { stripTitleEcho = false } = {}) {
   const slug = routeToSlug(route);
   const [titleRaw, descRaw] = await Promise.all([
     readCmsText(cmsRoot, 'BODYTITLE', slug),
     readCmsText(cmsRoot, 'BODYDESC', slug),
   ]);
   const title = titleRaw || fallbackLabelFromRoute(route);
-  const description = firstSentence(descRaw);
+  const description = firstSentence(stripTitleEcho ? stripLeadingTitleEcho(descRaw, title) : descRaw);
   return { route, slug, title, description };
 }
 
@@ -413,7 +432,7 @@ export async function buildDynamicGuidesHubBody({ cmsRoot } = {}) {
   for (const route of guideRoutes) {
     const slug = route.replace(/^\/guides\//, '').replace(/\.html$/i, '');
     const topic = classifyGuide(slug);
-    const meta = await loadRouteMetadata(cmsRoot, route);
+    const meta = await loadRouteMetadata(cmsRoot, route, { stripTitleEcho: true });
     guideMetaByTopic.get(topic).push(meta);
   }
   // Sort each topic alphabetically by title for predictable diffs.
