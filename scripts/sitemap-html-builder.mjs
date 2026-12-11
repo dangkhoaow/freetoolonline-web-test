@@ -425,13 +425,34 @@ export async function buildDynamicGuidesHubBody({ cmsRoot } = {}) {
   // reader-eye walkthrough on axis A (cannot scan in 15s), axis C (within-page
   // duplication) and axis D (flat unstructured dump).
   const guideRoutes = getDynamicGuideRoutes().filter((route) => guideRouteLocale(route) === 'en');
+  // Slug-token regexes in classifyGuide() miss genus/mission names that carry
+  // no shared root (baryonyx, troodon, titanoboa, parker-solar-probe ...), so
+  // ~110 dinosaur and space guides landed in "Editorial and other" instead of
+  // next to their siblings. Fallback: a catch-all guide whose slug names a
+  // /dinosaur-3d/ or /space-3d/ tool joins that tool's topic.
+  const clusterTopicBySlug = new Map();
+  for (const toolRoute of getCanonicalToolRoutes()) {
+    const m = toolRoute.match(/^\/(dinosaur-3d|space-3d)\/([^/]+)\.html$/);
+    if (m) clusterTopicBySlug.set(m[2], m[1] === 'dinosaur-3d' ? 'dinosaurs' : 'space');
+  }
+  const topicFromClusterTool = (slug) => {
+    const base = slug.replace(/^[a-z]{2}\//, '').replace(/^how-to-(view|use)-/, '').replace(/-in-3d$/, '');
+    let best = null;
+    for (const [toolSlug, topic] of clusterTopicBySlug) {
+      if ((base === toolSlug || base.startsWith(`${toolSlug}-`)) && (!best || toolSlug.length > best[0].length)) {
+        best = [toolSlug, topic];
+      }
+    }
+    return best ? best[1] : null;
+  };
   const guideMetaByTopic = new Map();
   for (const topic of GUIDE_TOPIC_ORDER) {
     guideMetaByTopic.set(topic, []);
   }
   for (const route of guideRoutes) {
     const slug = route.replace(/^\/guides\//, '').replace(/\.html$/i, '');
-    const topic = classifyGuide(slug);
+    const classified = classifyGuide(slug);
+    const topic = classified === 'editorial-and-other' ? (topicFromClusterTool(slug) ?? classified) : classified;
     const meta = await loadRouteMetadata(cmsRoot, route, { stripTitleEcho: true });
     guideMetaByTopic.get(topic).push(meta);
   }
