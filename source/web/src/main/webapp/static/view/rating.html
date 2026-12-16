@@ -326,6 +326,10 @@
 
 
     var DONATE_DLG_LOADED = false;
+    /* Set right before donateAsk() when the dialog is opened by a download / save click.
+     * donate.html reads it and does NOT put an ad inside a dialog that pops up under the
+     * reader's finger right after they pressed a download button (accidental-click risk). */
+    var DONATE_OPENED_BY_DOWNLOAD = false;
 
     var FILE_DOWNLOAD_CLICK_THRESHOLD = 10;
     var FILE_DOWNLOAD_CLICK_COUNT = 0;
@@ -421,18 +425,21 @@
     $('.outputImgs').on("click", ".imageOut", function() {
         FILE_DOWNLOAD_CLICK_COUNT++;
         if (donateShowBaseCondition() && FILE_DOWNLOAD_CLICK_COUNT >= FILE_DOWNLOAD_CLICK_THRESHOLD) {
+            DONATE_OPENED_BY_DOWNLOAD = true;
             donateAsk();
         }
     });
 
     $('#downloadLink').on('click', function() {
         if (donateShowBaseCondition()) {
+            DONATE_OPENED_BY_DOWNLOAD = true;
             donateAsk();
         }
     });
 
     $('body.new-style-body').on('click', '#save-dialog #dialog-execute', function(){
         if (donateShowBaseCondition()) {
+            DONATE_OPENED_BY_DOWNLOAD = true;
             donateAsk();
         }
     });

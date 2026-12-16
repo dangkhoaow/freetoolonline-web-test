@@ -62,6 +62,14 @@ function appendDonateBannerAd() {
 			console.log('[donate] appendDonateBannerAd skipped because load is already in progress');
 			return;
 		}
+		/* Accidental-click guard (2026-12-16): when this dialog was opened by a download /
+		 * save click (rating.html sets DONATE_OPENED_BY_DOWNLOAD), the reader's next tap lands
+		 * on the dialog that just appeared under their finger - an ad there sits next to the
+		 * action they meant to take. No ad in that case; the dialog itself is unchanged. */
+		if (window.DONATE_OPENED_BY_DOWNLOAD === true) {
+			console.log('[donate] appendDonateBannerAd skipped because the dialog was opened by a download click');
+			return;
+		}
 		if ((typeof getParamValue === 'function' && getParamValue('noads') != null) || (typeof getCookie === 'function' && getCookie('disableAd') !== '' && getCookie('disableAd') !== 'false')) {
 			console.log('[donate] appendDonateBannerAd skipped because ads are disabled', {
 				noadsParam: noadsParam,
@@ -92,7 +100,7 @@ function appendDonateBannerAd() {
 						console.log('[donate] appendDonateBannerAd skipped after load because slot already exists');
 						return;
 					}
-					var $adContainer = $('<div class="donate-banner-ad-slot" style="margin-top: 12px;"></div>');
+					var $adContainer = $('<div class="donate-banner-ad-slot" style="margin-top: 32px; padding-top: 8px; border-top: 1px solid #e0e0e0;"><p class="w3-small w3-text-grey" style="margin: 0 0 6px;">Advertisement</p></div>');
 					$('#donate-confirm .w3-modal-content').append($adContainer);
 					$adContainer.append(result);
 					donateBannerAdState.loaded = true;

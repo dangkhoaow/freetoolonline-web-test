@@ -1,0 +1,33 @@
+/* Keep the top banner band a fixed size for the whole page view (mobile CLS fix, 2026-12-16).
+ *
+ * Shift 1 - late reveal. The server renders <html class="ads-init ads-disabled">, which hides
+ * the banner, and the end-of-body script removes ads-disabled only when the parser reaches it.
+ * On a slow connection the tool had already painted, so the box appeared late and pushed the
+ * tool down by ~106 px (CLS 0.139, throttled Pixel 5 probe).
+ *
+ * Shift 2 - late collapse. Ads load on the first scroll or tap. When the ad script cannot load
+ * (DNS or network ad blocking), module-loader.js adds ads-disabled and removes every
+ * .ad-section, so the tool jumped back up by the same amount (CLS 0.1475, same probe).
+ *
+ * Fix: on this page the band is reserved from the first paint and never collapses. It is
+ * invisible while ads are off, min-height keeps it at size if a slot comes back unfilled, and
+ * once the section is removed the same footprint is held as
+ * padding on main (100 px box + 10 px bottom margin below 1000 px; 100 px box above). */
+html.page-zip-fileroot main.page-main-content > .ad-section.top-ad {
+    display: block !important;
+    min-height: 100px;
+}
+
+html.page-zip-fileroot.ads-disabled main.page-main-content > .ad-section.top-ad {
+    visibility: hidden;
+}
+
+html.page-zip-fileroot main.page-main-content:not(:has(> .ad-section.top-ad)) {
+    padding-top: 110px !important;
+}
+
+@media (min-width: 1000px) {
+    html.page-zip-fileroot main.page-main-content:not(:has(> .ad-section.top-ad)) {
+        padding-top: 100px !important;
+    }
+}
