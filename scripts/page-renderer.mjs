@@ -1,4 +1,4 @@
-import { canonicalForRoute, isInfoRoute, isGuideRoute, isArticleFamilyRoute, isNewsFamilyRoute, isRelatedGuidesEnabled, RELATED_GUIDES_CURATED, routeToSlug, ALIAS_ROUTES, JSP_BY_ROUTE } from './site-data.mjs';
+import { canonicalForRoute, isInfoRoute, isGuideRoute, isGuideFamilyRoute, isArticleFamilyRoute, isNewsFamilyRoute, isRelatedGuidesEnabled, RELATED_GUIDES_CURATED, routeToSlug, ALIAS_ROUTES, JSP_BY_ROUTE } from './site-data.mjs';
 import { getTestimonialsForTool, renderTestimonialsSection } from './testimonials.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -1467,7 +1467,9 @@ export function renderPageDocument({ route, siteOrigin, canonicalOrigin, basePat
   // Ad slots load on tool pages AND guide pages. Guides remain Article-only
   // (no rating / related-tools / FAQ / SoftwareApplication JSON-LD) — those
   // stay gated on showAds. See INFO_ROUTES comment in site-data.mjs.
-  const showAdSlots = showAds || isGuide;
+  // Prefix-based, not GUIDE_ROUTES membership: 2,072 /guides/* routes sit in
+  // INFO_ROUTES but not GUIDE_ROUTES and were rendering with ads disabled (G28, cycle 20261223).
+  const showAdSlots = showAds || isGuide || isGuideFamilyRoute(normalizedRoute);
   // Phase 16 Cycle B: detect hub pages either by suffix (existing
   // /<X>-tools.html convention) or by explicit hubRoute registration in
   // SEO_CLUSTER_GROUPS (added so /guides.html participates in the same
