@@ -1,4 +1,4 @@
-import { canonicalForRoute, isInfoRoute, isGuideRoute, isGuideFamilyRoute, isArticleFamilyRoute, isNewsFamilyRoute, isRelatedGuidesEnabled, RELATED_GUIDES_CURATED, routeToSlug, ALIAS_ROUTES, JSP_BY_ROUTE } from './site-data.mjs';
+import { canonicalForRoute, isInfoRoute, isGuideRoute, isGuideFamilyRoute, isArticleFamilyRoute, isNewsFamilyRoute, isRelatedGuidesEnabled, RELATED_GUIDES_CURATED, routeToSlug, ALIAS_ROUTES, JSP_BY_ROUTE, GUIDE_NOINDEX } from './site-data.mjs';
 import { getTestimonialsForTool, renderTestimonialsSection } from './testimonials.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -75,6 +75,8 @@ function getLocalizedGuideMap() {
   const map = new Map(); // canonicalSlug → [{lang, route}]
   for (const route of Object.keys(JSP_BY_ROUTE || {})) {
     if (!route.startsWith('/guides/')) continue;
+    // guide-farm-prune (2026-12-24): a noindexed guide is never an hreflang alternate.
+    if (GUIDE_NOINDEX.has(route)) continue;
     const lang = detectGuideLocaleFromRoute(route);
     if (lang) {
       // Locale URL — extract the canonical EN slug
@@ -519,7 +521,10 @@ function renderMetaTags(ctx) {
   // hreflang (alias targets) are preserved + deduped. Declares coverage, NOT
   // ranking priority (Google has no country dial — see geo-targeting-playbook.md).
   let alternateLinks;
-  if (clusterLocaleLinks.length > 0) {
+  if (GUIDE_NOINDEX.has(ctx.route)) {
+    // guide-farm-prune noindex member (2026-12-24): emit no hreflang in either direction.
+    alternateLinks = [];
+  } else if (clusterLocaleLinks.length > 0) {
     alternateLinks = [
       // Self-reference still emitted (Google's spec recommends it explicitly)
       `<link rel='alternate' href='${canonical}' hreflang='${selfHreflang}' />`,
@@ -572,7 +577,7 @@ function renderMetaTags(ctx) {
     `<meta name='HandheldFriendly' content='True'>`,
     `<meta name='MobileOptimized' content='320'>`,
     `<meta name='apple-mobile-web-app-status-bar-style' content='black'>`,
-    ctx.isStaging ? `<meta name="robots" content="noindex, nofollow">` : '',
+    ctx.isStaging ? `<meta name="robots" content="noindex, nofollow">` : (GUIDE_NOINDEX.has(ctx.route) ? `<meta name="robots" content="noindex, follow">` : ''),
     `<meta property='og:title' content='${escapeHtml(ogTitle)}'/>`,
     `<meta property='og:description' content='${description}'/>`,
     `<meta property='og:image' content='${ctx.pageOgImage || resolveOgImage(ctx.route)}'/>`,

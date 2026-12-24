@@ -1,6 +1,6 @@
 import { readFile, stat, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { INFO_ROUTES, GUIDE_ROUTES, GUIDE_SITEMAP_EXCLUDE, canonicalForRoute, normalizeRoute, routeToSlug } from './site-data.mjs';
+import { INFO_ROUTES, GUIDE_ROUTES, GUIDE_SITEMAP_EXCLUDE, GUIDE_NOINDEX, canonicalForRoute, normalizeRoute, routeToSlug } from './site-data.mjs';
 import { isHubRoute } from './seo-clusters.mjs';
 import { resolveRouteGitLastmod } from './page-mtimes.mjs';
 import { existsSync, readFileSync } from 'node:fs';
@@ -696,7 +696,10 @@ export async function writeSplitSitemaps({ distDir, routes, origin, isStaging, c
   const pageRoutes = [...INFO_ROUTES]
     .filter((route) => normalizedRoutes.includes(route))
     .filter((route) => !guideRouteSet.has(route))
-    .filter((route) => !newsRouteSet.has(route));
+    .filter((route) => !newsRouteSet.has(route))
+    // guide-farm-prune (2026-12-24): a noindexed guide is never in any sitemap. Excluded guides
+    // that are ALSO in INFO_ROUTES used to fall through to sitemap-pages.xml here.
+    .filter((route) => !GUIDE_NOINDEX.has(route));
   const pageRouteSet = new Set(pageRoutes);
   const hubRouteSet = new Set(hubRoutes);
   // Cycle 50 follow-up - defence-in-depth against guide URLs leaking into
