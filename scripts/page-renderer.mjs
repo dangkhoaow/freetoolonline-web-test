@@ -319,6 +319,9 @@ const HOWTO_ROUTES = new Set([
   // phase, so net addition is +1 -> 35/51. Answer panel authored via
   // seo-content-writer (raster-to-vector tracing 3-step).
   '/png-to-svg.html',
+  // cycle 20261226 competitor_weakness_exploit: cluster canonical route for the same page
+  // (the flat entry above predates the URL migration, so HowTo never emitted on the live URL).
+  '/image-converter-tools/png-to-svg.html',
   // geo-batch-99: new tool pages — each has a w3-pale-green answer panel with steps
   '/pdf-tools/pdf-filler-form-editor.html',
   '/image-converter-tools/audio-converter.html',
