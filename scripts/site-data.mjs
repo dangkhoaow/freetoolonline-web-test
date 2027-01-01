@@ -14867,6 +14867,7 @@ export function isArticleFamilyRoute(route) {
 export const SPECIAL_ROUTES = new Set(['/alternatead.html']);
 
 export const ALIAS_ROUTES = {
+  '/guides/text-repeater-when.html': '/developer-tools/text-repeater.html', // consolidation 20270101 keeper-rule merge
   // operator retire 2026-10-10 (executed 2026-10-11): the MOCK tool /image-converter-tools/layered-image-editor-linux-omarchy.html
   // + its 18 companion guides (3 angles x 6 locales) + the root alias. FORCING EXAMPLE: the tool shipped 2026-10-05 by the
   // new_tool_page_discovery strategy as a mock-data preview ("Preview mode: output is a mock until the backend endpoint
@@ -21537,7 +21538,6 @@ export const JSP_BY_ROUTE = {
   '/guides/de/qr-code-scanner-step-by-step.html': 'guide/de/qr-code-scanner-step-by-step.jsp',
   '/guides/de/qr-code-scanner-vs-alternatives.html': 'guide/de/qr-code-scanner-vs-alternatives.jsp',
   '/developer-tools/text-repeater.html': 'utility/text-repeater.jsp',
-  '/guides/text-repeater-when.html': 'guide/text-repeater-when.jsp',
   '/guides/text-repeater-step-by-step.html': 'guide/text-repeater-step-by-step.jsp',
   // cycle 20260704 create_new_guide_page (locale completion) - pt variant of text-repeater-step-by-step (staging-only until es/vi/id/de complete).
   '/guides/pt/text-repeater-step-by-step.html': 'guide/pt/text-repeater-step-by-step.jsp',
