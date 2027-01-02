@@ -39333,7 +39333,6 @@ export const GUIDE_NOINDEX = new Set([
   '/guides/id/pixel-pipeline-reflex-vs-alternatives.html',
   '/guides/id/pluto-charon-double-planet-step-by-step.html',
   '/guides/id/png-webp-converter-vs-alternatives.html',
-  '/guides/id/procedural-horde-game-when.html',
   '/guides/id/pteranodon-3d-viewer-vs-ar-apps.html',
   '/guides/id/quantum-optics-puzzle-vs-alternatives.html',
   '/guides/id/retro-arcade-shooter-when.html',
